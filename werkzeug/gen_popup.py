@@ -14,9 +14,10 @@ kontakt = open(f'{SRC}/Kontakt.dc.html').read()
 kopf = re.search(r'<header .*?</header>', main, re.S).group(0)
 buehne = re.search(r'<section id="top".*?</section>', main, re.S).group(0)
 buehne = buehne.replace('class="px" ', '').replace('class="hz" ', '')   # keine Scroll-/Einblend-Animation im Hintergrund
-# dieselbe Kursliste wie im Kontaktformular, davor die Wahl für Unentschlossene
+# dieselbe Kursliste wie im Kontaktformular – mit der Wahl für Unentschlossene an erster Stelle, damit ein
+# unberührtes Auswahlfeld im CRM nicht als Kurswunsch „Kickboxen“ ankommt
 kurse = re.search(r'<select name="kurs"[^>]*>(.*?)</select>', kontakt, re.S).group(1)
-assert kurse.count('<option>') >= 10
+assert kurse.startswith('<option>Noch unsicher – bitte beraten</option>') and kurse.count('<option>') >= 11
 
 HAKEN = ('<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" '
          'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>')
@@ -123,7 +124,7 @@ FELD = f'''<section class="pp" data-schritt="{{{{schritt}}}}" role="dialog" aria
 <label>Nachname<input type="text" name="nachname" autocomplete="family-name"></label>
 <label class="pp-w">Telefon<input type="tel" name="tel" autocomplete="tel"></label>
 <label class="pp-w">E-Mail<input type="email" name="email" autocomplete="email"></label>
-<label class="pp-w">Welcher Kurs interessiert dich?<select name="kurs"><option>Noch unsicher – bitte beraten</option>{kurse}</select></label>
+<label class="pp-w">Welcher Kurs interessiert dich?<select name="kurs">{kurse}</select></label>
 <label class="pp-ds"><input type="checkbox" name="datenschutz" required><span>Ich habe die <a href="Datenschutz.dc.html" target="_blank" rel="noopener" style="color:#EF7C23">Datenschutzerklärung</a> gelesen und stimme der Verarbeitung meiner Daten zu.</span></label>
 <button class="btn pp-cta" type="button">Probetraining sichern</button>
 </form>

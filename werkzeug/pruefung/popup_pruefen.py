@@ -152,7 +152,7 @@ def main():
             s.click("form[aria-label=Kontaktformular] button[type=submit]"); s.wait_for_load_state("load"); s.wait_for_timeout(300)
             d = empfangen[-1]
             pruef("Kontaktseite: keine Aktion", s.url == SITE + "/danke/" and d.get("vorname") == "Drei" and d.get("herkunft") == {} and d.get("aktion") == "", d.get("herkunft"))
-            pruef("Kontaktseite: Kurs und Nachricht gehen mit", d.get("kurs") == "Kickboxen" and d.get("nachricht") == "Zeile eins\nZeile zwei" and d.get("fassung") == "website-2026-12a", {k: d.get(k) for k in ("kurs", "nachricht", "fassung")})
+            pruef("Kontaktseite: unberührtes Auswahlfeld = „Noch unsicher“, Nachricht geht mit", d.get("kurs") == "Noch unsicher – bitte beraten" and d.get("nachricht") == "Zeile eins\nZeile zwei" and d.get("fassung") == "website-2026-12a", {k: d.get(k) for k in ("kurs", "nachricht", "fassung")})
             s.context.close()
             b.close()
     finally:

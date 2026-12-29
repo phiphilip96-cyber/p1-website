@@ -50,6 +50,9 @@ in `werkzeug/entwurf/`). Der Ordner wird nicht ausgeliefert (das `Dockerfile` ko
 - `recht/` – Impressum und Datenschutzerklärung als Text, `build_legal.py` macht daraus die Entwurfsseiten
 - `bilder.json` – welche Bild-Kennung des Entwurfs (`/_blob/<id>`) welche Datei unter `site/assets/img/` ist
 - `pruefung/popup_pruefen.py` – Browser-Prüfung des Pop-ups gegen einen lokalen Server (schickt nichts ans echte CRM)
+- `pruefung/naht_kontakt_pruefen.py` mit `crm_kontakt_lokal.py` – die drei Formulare (Pop-up, Kontaktseite, Startseite
+  unten) im Browser gegen `kontakt.php` und den echten Kontakt-Endpunkt des CRM. Das CRM läuft dafür lokal aus dem
+  CRM-Repo, mit einer Datenbank im Speicher; PHP mit den eingebauten Vorgaben wie im Container. Schickt nichts ans Live-CRM
 
 Die Skripte tragen die Pfade der Arbeitsumgebung, in der sie zuletzt liefen (`/home/claude/…`), und müssen dafür
 angepasst werden.

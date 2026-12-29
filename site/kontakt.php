@@ -2,8 +2,13 @@
 // Kontaktformular P1 Performance Center
 // 1. legt die Anfrage direkt im CRM an (Nobiro, crm.p1-pforzheim.de): Lead "Neuer Lead", Rückruf-Aufgabe,
 //    WhatsApp-Bestätigung über die Freigabe-Zentrale – derselbe Weg wie das bisherige Kontaktformular.
-// 2. schickt zusätzlich eine E-Mail an info@ mit allen Angaben (Kurs, Nachricht) – auch als Sicherung,
-//    falls das CRM einmal nicht erreichbar ist.
+// 2. versucht zusätzlich eine E-Mail an info@ mit allen Angaben (Kurs, Nachricht). Auf dem jetzigen Server
+//    (Container ohne Mailprogramm) kommt sie nicht an: Was das CRM nicht annimmt, erreicht niemanden –
+//    der Besucher sieht dann die Fehlerseite.
+
+// Meldungen von PHP gehören ins Protokoll des Servers, nie in die Antwort an den Besucher: Der Container läuft
+// ohne php.ini (PHP zeigt Meldungen dann an), und eine einzige Zeile vor der Weiterleitung würde sie verhindern.
+ini_set('display_errors', '0');
 
 $crm_url    = 'https://crm.p1-pforzheim.de/api/public/p1/kontakt';
 $empfaenger = 'info@p1-pforzheim.de';
