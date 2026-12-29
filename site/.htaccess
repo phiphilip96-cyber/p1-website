@@ -11,6 +11,7 @@ RewriteRule ^privacy-policy/?$ /datenschutz/ [R=301,L]
 RewriteRule ^ueber-uns/?$ /team/ [R=301,L]
 RewriteRule ^über-uns/?$ /team/ [R=301,L]
 RewriteRule ^about/?$ /team/ [R=301,L]
+RewriteRule ^kontaktiere-uns/?$ /kontakt/ [R=301,L]
 
 # ── Countdown bis 01.01.2027, 00:00 Uhr (Europe/Berlin) ─────────────────────────────────────────
 # Bis dahin zeigt die öffentliche Adresse nur die Countdown-Seite (dazu Impressum, Datenschutz und

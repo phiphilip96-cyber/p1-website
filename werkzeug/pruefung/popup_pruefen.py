@@ -128,6 +128,7 @@ def main():
             pruef("Platzhalter hat die Anfrage", d.get("vorname") == "Test" and d.get("telefon") == "0170 0000000" and d.get("datenschutz") is True, d)
             pruef("Kampagne der Anzeige bleibt, Aktion im Inhalt", d.get("herkunft") == {"utm_source": "instagram", "utm_campaign": "januar", "utm_content": "startangebot-2027"}, d.get("herkunft"))
             pruef("Seite ist die Startseite", (d.get("seite") or "").startswith(SITE + "/"), d.get("seite"))
+            pruef("Kurswunsch, Aktion und Fassung gehen mit", d.get("aktion") == "Startangebot 2027 (Pop-up der Startseite)" and d.get("fassung") == "website-2026-12a" and bool(d.get("kurs")) and d.get("nachricht") == "", {k: d.get(k) for k in ("kurs", "aktion", "fassung", "nachricht")})
             s.context.close()
 
             # ohne Anzeige: Aktion wird die Kampagne
@@ -146,10 +147,12 @@ def main():
             s.goto(SITE + "/kontakt/"); s.wait_for_timeout(300)
             s.fill("form[aria-label=Kontaktformular] [name=vorname]", "Drei"); s.fill("form[aria-label=Kontaktformular] [name=nachname]", "Person")
             s.fill("form[aria-label=Kontaktformular] [name=tel]", "0170 2222222"); s.fill("form[aria-label=Kontaktformular] [name=email]", "absender@example.com")
+            s.fill("form[aria-label=Kontaktformular] [name=nachricht]", "Zeile eins\nZeile zwei")
             s.check("form[aria-label=Kontaktformular] [name=datenschutz]")
             s.click("form[aria-label=Kontaktformular] button[type=submit]"); s.wait_for_load_state("load"); s.wait_for_timeout(300)
             d = empfangen[-1]
-            pruef("Kontaktseite: keine Aktion", s.url == SITE + "/danke/" and d.get("vorname") == "Drei" and d.get("herkunft") == {}, d.get("herkunft"))
+            pruef("Kontaktseite: keine Aktion", s.url == SITE + "/danke/" and d.get("vorname") == "Drei" and d.get("herkunft") == {} and d.get("aktion") == "", d.get("herkunft"))
+            pruef("Kontaktseite: Kurs und Nachricht gehen mit", d.get("kurs") == "Kickboxen" and d.get("nachricht") == "Zeile eins\nZeile zwei" and d.get("fassung") == "website-2026-12a", {k: d.get(k) for k in ("kurs", "nachricht", "fassung")})
             s.context.close()
             b.close()
     finally:

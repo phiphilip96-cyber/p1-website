@@ -53,6 +53,14 @@ $daten = [
   'vorwahl' => '+49', 'telefon' => $tel, 'datenschutz' => true,
   'seite' => $seite !== '' ? $seite : 'https://p1-pforzheim.de/kontakt/',
   'herkunft' => (object)$herkunft, 'website' => '',
+  // Kurswunsch, Nachricht und Aktion stehen im CRM am Lead und in der Rückruf-Aufgabe.
+  // 'fassung' nennt den Wortlaut des Datenschutz-Hakens dieser Website („Ich habe die Datenschutzerklärung gelesen
+  // und stimme der Verarbeitung meiner Daten zu.“) – im CRM hinterlegt unter backend/kontaktformular.py
+  // (DATENSCHUTZ_FASSUNGEN). Wer den Satz auf der Website ändert, vergibt dort und hier eine neue Fassung.
+  'kurs' => mb_substr(trim(preg_replace('/\s+/u', ' ', $kurs)), 0, 120),
+  'nachricht' => mb_substr($nachricht, 0, 2000),
+  'aktion' => $aktion_name,
+  'fassung' => 'website-2026-12a',
 ];
 $crm_ok = false; $crm_info = '';
 if (function_exists('curl_init')) {
