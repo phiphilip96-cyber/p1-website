@@ -1,6 +1,7 @@
 <?php
 // Prüfadresse für die zeitgesteuerte Umschaltung (Countdown bis 01.01.2027, siehe .htaccess).
-// Zeigt nur Uhrzeiten und den Stand der Website – keine Daten. Kann mit dem Countdown-Block entfernt werden.
+// Zeigt nur Uhrzeiten, den Stand der Website und ob der Server das CRM erreicht – keine Daten.
+// Kann mit dem Countdown-Block entfernt werden.
 header('Content-Type: text/plain; charset=utf-8');
 header('Cache-Control: no-store');
 header('X-Robots-Tag: noindex');
@@ -22,3 +23,26 @@ if ($apache === '') {
     echo "zeitzone=" . ($ok ? 'utc_ok' : 'NICHT_UTC') . "\n";
     echo "modus=" . (strcmp($apache, $umschaltung) < 0 ? 'countdown' : 'offen') . "\n";
 }
+
+// Erreicht dieser Server das CRM? Die Formulare (kontakt.php) schicken ihre Anfragen von hier aus dorthin.
+// Höchstens eine Probe je Minute, das Ergebnis liegt so lange in einer Zwischendatei.
+function crm_probe() {
+    $datei = sys_get_temp_dir() . '/p1_crm_probe.txt';
+    $alt = @file_get_contents($datei);
+    if ($alt !== false && time() - (int)@filemtime($datei) < 60) return trim($alt);
+    if (!function_exists('curl_init')) {
+        $erg = 'kein_curl';
+    } else {
+        $ch = curl_init('https://crm.p1-pforzheim.de/api/health');
+        curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_CONNECTTIMEOUT => 3, CURLOPT_TIMEOUT => 5]);
+        curl_exec($ch);
+        $code = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
+        $nr = curl_errno($ch);
+        curl_close($ch);
+        $erg = ($code >= 200 && $code < 300) ? 'erreichbar' : ('nicht_erreichbar_' . ($code ?: 'fehler' . $nr));
+    }
+    @file_put_contents($datei, $erg, LOCK_EX);
+    return $erg;
+}
+echo "crm=" . crm_probe() . "\n";
+echo "php=" . ((function_exists('curl_init') && function_exists('mb_substr')) ? 'ok' : 'unvollstaendig') . "\n";
