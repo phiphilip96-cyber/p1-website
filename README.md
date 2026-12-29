@@ -53,6 +53,40 @@ Im Browser wird dafür nichts gespeichert.
 Abschalten: in `werkzeug/build.py` den Aufruf `popup()` in der Seitenschleife entfernen und neu bauen – oder in
 `site/index.html` den Block `<dialog id="startangebot">`, den Knopf `.pp-pille` und das zugehörige Skript löschen.
 
+## Ladezeit (seit 30.12.2026)
+
+`werkzeug/tempo.py` läuft am Ende von `bauen.sh` über alle Seiten in `site/` (auch Danke-, Fehler- und 404-Seite):
+
+- **Bilder:** Jedes `<img>` steht in einem `<picture>` mit kleineren Fassungen in AVIF und WebP
+  (`site/assets/img/v/<Prüfsumme>/<name>-<breite>.avif|webp`). Der Browser holt nur die Größe, die das Gerät braucht
+  (`srcset`/`sizes`, aus den gemessenen Darstellungsgrößen berechnet). Bilder unterhalb des ersten Bildschirms laden
+  erst beim Scrollen (`loading="lazy"`), das große Bild oben bevorzugt (`fetchpriority="high"`). `width`/`height`
+  halten den Platz frei. Die Originale unter `site/assets/img/` bleiben als Rückfall für alte Browser und für die
+  Vorschau in sozialen Netzwerken.
+- **Schriften:** zwei variable Dateien (Oswald, Source Sans 3) statt sechs einzelner, die `@font-face`-Regeln stehen im
+  Kopf jeder Seite, beide Dateien werden vorgeladen. Die großen Zierwörter (`.gw`, `.g27`) erscheinen erst, wenn die
+  Schrift geladen ist – sonst springt die Seite beim Schriftwechsel.
+- **Zwischenspeicher:** Bildfassungen und Schriften tragen eine Prüfsumme im Pfad bzw. Namen und dürfen ein Jahr im
+  Browser bleiben (`site/.htaccess`: Regel `P1_FEST`, dazu die Dateitypen AVIF/WebP).
+
+Was das für Änderungen heißt:
+
+- **Neues oder getauschtes Bild:** Original nach `site/assets/img/` legen, im Entwurf bzw. in der Seite als
+  `<img src="/assets/img/…" style="…">` einbauen und `bauen.sh` laufen lassen. `tempo.py` misst die Darstellungsgröße
+  neu (braucht Playwright/Chromium), erzeugt die Fassungen und schreibt die Angaben. Ohne neuen Bau zeigt die Seite das
+  Bild trotzdem – dann eben als Original in voller Größe.
+- **Nicht von Hand pflegen:** `<picture>`, `<source>`, `srcset`, `sizes`, `width`, `height`, `loading`, `decoding`,
+  `fetchpriority` an Bildern aus `/assets/img/` sowie der Block `/*tempo*/ … /*tempo-ende*/` im Kopf. `tempo.py` nimmt
+  das alles bei jedem Lauf heraus und setzt es neu.
+- Ein Bild, das im `style` weder feste Breite noch feste Höhe hat (nur `max-width`/`max-height`, z. B. die Partner-Logos),
+  bekommt keine Maße und lädt sofort: Seine Größe ergibt sich erst aus der Datei.
+- Einstellungen (Qualität, Größenstufen) stehen oben in `tempo.py`. Wer die Qualität ändert, ändert `EINST` mit – der
+  Wert steckt in der Prüfsumme des Ordners, damit Browser die neuen Dateien auch wirklich holen.
+
+Gemessen am lokalen Nachbau des Servers (Lighthouse, Handy mit langsamem Mobilnetz, 29.12. → 30.12.2026):
+Startseite 4,9 MB → 0,25 MB beim ersten Laden, größtes Bild sichtbar nach 12,2 s → 2,4 s; Countdown-Seite 352 KB → 92 KB,
+3,0 s → 1,4 s. Layout und Aussehen sind unverändert (`werkzeug/pruefung/tempo/`).
+
 ## werkzeug/ – so entsteht `site/`
 
 `site/` wird aus dem Entwurf gebaut (Claude-Artifact „P1 Performance Center – neue Website“; Stand der Entwurfsdateien
@@ -60,6 +94,9 @@ in `werkzeug/entwurf/`). Der Ordner wird nicht ausgeliefert (das `Dockerfile` ko
 
 - `build.py` – macht aus den Entwurfsdateien (`*.dc.html`) die statischen Seiten; `bauen.sh` ruft es auf und legt die von
   Hand gepflegten Dateien (`kontakt.php`, `.htaccess`, `stand.php`, Danke-/Fehlerseiten, Icons) wieder dazu
+- `tempo.py` – Nachbearbeitung für die Ladezeit (Bilder, Schriften; siehe oben); `bilder_messen.py` misst dafür die
+  Darstellungsgrößen der Bilder im Browser, das Ergebnis liegt in `bilder_layout.json`; `schriften/` enthält die beiden
+  variablen Schriftdateien mit ihren Lizenztexten (SIL Open Font License)
 - `gen_countdown.py`, `gen_popup.py` – erzeugen die Entwurfsdateien für Countdown und Pop-up
 - `recht/` – Impressum und Datenschutzerklärung als Text, `build_legal.py` macht daraus die Entwurfsseiten
 - `bilder.json` – welche Bild-Kennung des Entwurfs (`/_blob/<id>`) welche Datei unter `site/assets/img/` ist
@@ -67,6 +104,11 @@ in `werkzeug/entwurf/`). Der Ordner wird nicht ausgeliefert (das `Dockerfile` ko
 - `pruefung/naht_kontakt_pruefen.py` mit `crm_kontakt_lokal.py` – die drei Formulare (Pop-up, Kontaktseite, Startseite
   unten) im Browser gegen `kontakt.php` und den echten Kontakt-Endpunkt des CRM. Das CRM läuft dafür lokal aus dem
   CRM-Repo, mit einer Datenbank im Speicher; PHP mit den eingebauten Vorgaben wie im Container. Schickt nichts ans Live-CRM
+
+- `pruefung/tempo/` – Prüfungen zur Ladezeit, jeweils alte gegen neue Fassung an zwei lokalen Servern:
+  `layout_vergleich.py` (Lage und Größe aller Elemente auf allen Seiten bei sieben Bildschirmbreiten),
+  `bild_vergleich.py` (Bildschirmfotos über die ganze Seitenlänge), `bilder_pruefen.py` (welche Fassung welches Gerät
+  lädt, ob alle Bilder kommen), `cls_langsam.py` (Laden bei gedrosseltem Netz), `lighthouse_messen.mjs`
 
 Die Skripte tragen die Pfade der Arbeitsumgebung, in der sie zuletzt liefen (`/home/claude/…`), und müssen dafür
 angepasst werden.

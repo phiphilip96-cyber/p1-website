@@ -6,6 +6,11 @@ RewriteCond %{HTTP:X-Forwarded-Proto} =http [OR]
 RewriteCond %{HTTP_HOST} ^www\. [NC]
 RewriteRule ^(.*)$ https://p1-pforzheim.de/$1 [R=301,L]
 
+# Bildfassungen (/assets/img/v/<Prüfsumme>/…) und Schriften mit Prüfsumme im Namen ändern ihren Inhalt nie: Der Browser
+# darf sie ein Jahr behalten, ohne nachzufragen (Kopfzeile weiter unten). Für sie ist hier Schluss – die Regeln zum
+# Countdown gelten für /assets ohnehin nicht.
+RewriteRule ^assets/(img/v/|fonts/[^/]+\.[0-9a-f]{8}\.woff2$) - [E=P1_FEST:1,L]
+
 # Alte Framer-Adressen auf die neuen Seiten umleiten
 RewriteRule ^privacy-policy/?$ /datenschutz/ [R=301,L]
 RewriteRule ^ueber-uns/?$ /team/ [R=301,L]
@@ -60,14 +65,25 @@ ErrorDocument 404 /404.html
 # Kein Verzeichnis-Listing
 Options -Indexes
 
+# Bildformate der verkleinerten Fassungen (falls der Server die Endungen nicht kennt)
+<IfModule mod_mime.c>
+  AddType image/avif .avif
+  AddType image/webp .webp
+</IfModule>
+
 # Browser-Cache für Bilder und Schriften
 <IfModule mod_expires.c>
   ExpiresActive On
   ExpiresByType image/jpeg "access plus 30 days"
   ExpiresByType image/png "access plus 30 days"
+  ExpiresByType image/avif "access plus 1 year"
+  ExpiresByType image/webp "access plus 1 year"
   ExpiresByType font/woff2 "access plus 1 year"
   ExpiresByType text/css "access plus 7 days"
   ExpiresByType text/html "access plus 0 seconds"
+</IfModule>
+<IfModule mod_headers.c>
+  Header set Cache-Control "public, max-age=31536000, immutable" env=P1_FEST
 </IfModule>
 
 # Komprimierung
