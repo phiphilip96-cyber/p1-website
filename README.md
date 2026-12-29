@@ -22,4 +22,34 @@ fest in UTC (`Dockerfile`). Über die Vorschau-Adresse des Servers ist immer die
 Prüfen: `https://p1-pforzheim.de/stand.php` muss `zeitzone=utc_ok` zeigen, vor der Umschaltung `modus=countdown`.
 Nach dem 01.01.2027 können der Block in `.htaccess` und `stand.php` entfernt werden.
 
-Änderungen: Dateien in `site/` anpassen, auf `main` pushen – in Coolify „Redeploy“ auslösen.
+## Pop-up „Startangebot 2027“ (Startseite)
+
+Auf der Startseite öffnet sich beim Einstieg ein Pop-up mit dem Startangebot und dem kurzen Formular
+„Probetraining sichern“. Es geht wie das Kontaktformular an `site/kontakt.php` und von dort ins CRM, zusätzlich mit
+`aktion=startangebot-2027` – im CRM steht das als Kampagne der Anfrage (kam der Besucher über eine Anzeige mit eigener
+Kampagne, bleibt diese stehen und die Aktion steht im Inhalt); die E-Mail an info@ trägt „Startangebot“ im Betreff.
+
+Von selbst öffnet es sich nur beim Einstieg auf die Startseite (auch direkt nach dem Countdown) – nicht beim Neuladen,
+Zurückgehen oder nach einem Klick von einer eigenen Unterseite. Dort bleibt der Knopf „Startangebot 2027“ unten rechts.
+Im Browser wird dafür nichts gespeichert.
+
+Abschalten: in `werkzeug/build.py` den Aufruf `popup()` in der Seitenschleife entfernen und neu bauen – oder in
+`site/index.html` den Block `<dialog id="startangebot">`, den Knopf `.pp-pille` und das zugehörige Skript löschen.
+
+## werkzeug/ – so entsteht `site/`
+
+`site/` wird aus dem Entwurf gebaut (Claude-Artifact „P1 Performance Center – neue Website“; Stand der Entwurfsdateien
+in `werkzeug/entwurf/`). Der Ordner wird nicht ausgeliefert (das `Dockerfile` kopiert nur `site/`).
+
+- `build.py` – macht aus den Entwurfsdateien (`*.dc.html`) die statischen Seiten; `bauen.sh` ruft es auf und legt die von
+  Hand gepflegten Dateien (`kontakt.php`, `.htaccess`, `stand.php`, Danke-/Fehlerseiten, Icons) wieder dazu
+- `gen_countdown.py`, `gen_popup.py` – erzeugen die Entwurfsdateien für Countdown und Pop-up
+- `recht/` – Impressum und Datenschutzerklärung als Text, `build_legal.py` macht daraus die Entwurfsseiten
+- `bilder.json` – welche Bild-Kennung des Entwurfs (`/_blob/<id>`) welche Datei unter `site/assets/img/` ist
+- `pruefung/popup_pruefen.py` – Browser-Prüfung des Pop-ups gegen einen lokalen Server (schickt nichts ans echte CRM)
+
+Die Skripte tragen die Pfade der Arbeitsumgebung, in der sie zuletzt liefen (`/home/claude/…`), und müssen dafür
+angepasst werden.
+
+Änderungen: Dateien in `site/` anpassen (oder neu bauen) und auf `main` pushen. Coolify holt den Stand über die
+GitHub-App; startet danach kein Deployment von selbst, in Coolify „Redeploy“ auslösen.

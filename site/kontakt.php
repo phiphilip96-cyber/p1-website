@@ -25,6 +25,11 @@ $email     = feld('email', 120);
 $kurs      = feld('kurs', 120);
 $nachricht = feld('nachricht', 4000);
 $seite     = feld('seite', 290);
+// Aktion: nur bekannte Kennungen zählen (das Pop-up der Startseite schickt „startangebot-2027" mit)
+$aktionen  = ['startangebot-2027' => 'Startangebot 2027 (Pop-up der Startseite)'];
+$aktion    = feld('aktion', 40);
+$aktion_name = isset($aktionen[$aktion]) ? $aktionen[$aktion] : '';
+if ($aktion_name === '') $aktion = '';
 $ds        = isset($_POST['datenschutz']);
 
 if (mb_strlen($vorname) < 2 || $nachname === '' || $tel === '' || !filter_var($email, FILTER_VALIDATE_EMAIL) || !$ds) {
@@ -36,6 +41,12 @@ $herkunft = [];
 foreach (['utm_source','utm_medium','utm_campaign','utm_content','fbclid','gclid'] as $k) {
   $w = feld($k, 200);
   if ($w !== '') $herkunft[$k] = $w;
+}
+// Anfrage aus einer Aktion: im CRM als Kampagne sichtbar – kam der Besucher schon über eine Anzeige
+// mit eigener Kampagne, bleibt diese stehen und die Aktion steht im Inhalt.
+if ($aktion !== '') {
+  if (!isset($herkunft['utm_campaign'])) $herkunft['utm_campaign'] = $aktion;
+  elseif (!isset($herkunft['utm_content'])) $herkunft['utm_content'] = $aktion;
 }
 $daten = [
   'vorname' => $vorname, 'nachname' => $nachname, 'email' => $email,
@@ -73,9 +84,10 @@ if (function_exists('curl_init')) {
 
 // ---------- 2. E-Mail ----------
 $name = "$vorname $nachname";
-$betreff = 'Probetraining-Anfrage: ' . str_replace("\n", ' ', $kurs) . ' – ' . str_replace("\n", ' ', $name);
+$betreff = ($aktion !== '' ? 'Startangebot – ' : '') . 'Probetraining-Anfrage: ' . str_replace("\n", ' ', $kurs) . ' – ' . str_replace("\n", ' ', $name);
 $text  = "Neue Anfrage über p1-pforzheim.de\n";
 $text .= $crm_ok ? "Im CRM angelegt (Lead + Rückruf-Aufgabe).\n\n" : "ACHTUNG: NICHT im CRM angelegt – bitte von Hand eintragen. $crm_info\n\n";
+if ($aktion !== '') $text .= "Aktion:   $aktion_name\n";
 $text .= "Name:     $name\nTelefon:  $tel\nE-Mail:   $email\nKurs:     $kurs\n\nNachricht:\n$nachricht\n\n";
 if ($herkunft) { foreach ($herkunft as $k => $w) $text .= "$k: $w\n"; $text .= "\n"; }
 $text .= "Datenschutz-Einwilligung: ja\nGesendet am: " . date('d.m.Y H:i') . "\n";
