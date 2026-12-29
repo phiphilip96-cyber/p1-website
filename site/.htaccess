@@ -12,6 +12,33 @@ RewriteRule ^ueber-uns/?$ /team/ [R=301,L]
 RewriteRule ^über-uns/?$ /team/ [R=301,L]
 RewriteRule ^about/?$ /team/ [R=301,L]
 
+# ── Countdown bis 01.01.2027, 00:00 Uhr (Europe/Berlin) ─────────────────────────────────────────
+# Bis dahin zeigt die öffentliche Adresse nur die Countdown-Seite (dazu Impressum, Datenschutz und
+# die Hinweisseiten der Newsletter-Anmeldung). Ab dann liefert der Server von selbst die ganze
+# Website aus, und die Countdown-Adresse führt auf die Startseite.
+# %{TIME} ist die Serverzeit in UTC (Dockerfile: TZ=UTC für Apache):
+# 01.01.2027 00:00 Uhr in Berlin = 31.12.2026 23:00:00 UTC.
+# Jede andere Adresse (Vorschau-Adresse des Servers) zeigt immer die ganze Website.
+# Die Ziele stehen mit https:// da: Apache sieht hinter dem Proxy nur http und würde sonst dorthin leiten.
+# Prüfadresse /stand.php: zeigt, welche Uhrzeit Apache für die Umschaltung sieht (muss UTC sein) und welcher
+# Stand der Website läuft. Immer erreichbar, auch vor der Umschaltung.
+RewriteRule ^stand\.php$ - [E=P1_ZEIT:%{TIME},L]
+
+RewriteCond %{HTTP_HOST} ^p1-pforzheim\.de(:\d+)?$ [NC]
+RewriteCond %{TIME} <20261231230000
+RewriteCond %{REQUEST_URI} !^/(countdown|newsletter|impressum|datenschutz|assets)(/|$)
+RewriteCond %{REQUEST_URI} !^/(robots\.txt|favicon\.ico|apple-touch-icon\.png|404\.html)$
+RewriteRule ^ https://p1-pforzheim.de/countdown/ [R=302,L,E=P1_UMLEITUNG:1]
+
+RewriteCond %{HTTP_HOST} ^p1-pforzheim\.de(:\d+)?$ [NC]
+RewriteCond %{TIME} >20261231225959
+RewriteRule ^countdown(/(index\.html)?)?$ https://p1-pforzheim.de/ [R=302,L,E=P1_UMLEITUNG:1]
+
+# Diese beiden Umleitungen gelten nur vorübergehend: Der Browser soll sie sich nicht merken.
+<IfModule mod_headers.c>
+  Header always set Cache-Control "no-store" env=P1_UMLEITUNG
+</IfModule>
+
 # Eigene Fehlerseite
 ErrorDocument 404 /404.html
 

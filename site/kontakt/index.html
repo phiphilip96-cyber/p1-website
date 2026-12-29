@@ -138,7 +138,7 @@ document.querySelectorAll('[data-map]').forEach(function(b){b.addEventListener('
 (function(){var K=['utm_source','utm_medium','utm_campaign','utm_content','fbclid','gclid'];var q=new URLSearchParams(location.search),h={};
 try{h=JSON.parse(sessionStorage.getItem('p1_herkunft')||'{}')}catch(e){}
 K.forEach(function(k){if(q.get(k)&&!h[k])h[k]=q.get(k)});try{sessionStorage.setItem('p1_herkunft',JSON.stringify(h))}catch(e){}
-document.querySelectorAll('form[action="/kontakt.php"]').forEach(function(f){K.forEach(function(k){if(f.elements[k])f.elements[k].value=h[k]||''});if(f.elements.seite)f.elements.seite.value=location.href.split('#')[0].slice(0,290)});})();
+document.querySelectorAll('form[action="/kontakt.php"],form[data-nl]').forEach(function(f){K.forEach(function(k){if(f.elements[k])f.elements[k].value=h[k]||''});if(f.elements.seite)f.elements.seite.value=location.href.split('#')[0].slice(0,290)});})();
 </script>
 </body>
 </html>
