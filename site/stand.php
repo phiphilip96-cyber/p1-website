@@ -1,6 +1,7 @@
 <?php
 // Prüfadresse für die zeitgesteuerte Umschaltung (Countdown bis 01.01.2027, siehe .htaccess).
-// Zeigt nur Uhrzeiten, den Stand der Website und ob der Server das CRM erreicht – keine Daten.
+// Zeigt nur Uhrzeiten, den Stand der Website, ob der Server das CRM erreicht und ob das CRM die Felder der
+// Formulare kennt – keine Daten.
 // Kann mit dem Countdown-Block entfernt werden.
 header('Content-Type: text/plain; charset=utf-8');
 header('Cache-Control: no-store');
@@ -45,4 +46,43 @@ function crm_probe() {
     return $erg;
 }
 echo "crm=" . crm_probe() . "\n";
+
+// Kennt das CRM die Felder, die die Formulare dieser Website mitschicken (Kurswunsch, Nachricht, Aktion)?
+// Die Probe schickt eine absichtlich unvollständige Anfrage: ohne Namen, Telefon und E-Mail, nur mit einer zu langen
+// Nachricht. Das CRM lehnt sie in jedem Fall schon bei der Eingabeprüfung ab (HTTP 422) und legt nichts an.
+// Nennt die Ablehnung das Feld „nachricht“, kennt das CRM die Felder (ja); sonst übergeht es sie (nein).
+// Höchstens eine Probe je Minute.
+function crm_felder_probe($url = 'https://crm.p1-pforzheim.de/api/public/p1/kontakt') {
+    $datei = sys_get_temp_dir() . '/p1_crm_felder.txt';
+    $alt = @file_get_contents($datei);
+    if ($alt !== false && time() - (int)@filemtime($datei) < 60) return trim($alt);
+    if (!function_exists('curl_init')) {
+        $erg = 'kein_curl';
+    } else {
+        $ch = curl_init($url);
+        curl_setopt_array($ch, [
+            CURLOPT_POST => true,
+            CURLOPT_POSTFIELDS => json_encode(['nachricht' => str_repeat('x', 2001)]),
+            CURLOPT_HTTPHEADER => ['Content-Type: application/json'],
+            CURLOPT_RETURNTRANSFER => true, CURLOPT_CONNECTTIMEOUT => 3, CURLOPT_TIMEOUT => 5,
+        ]);
+        $antwort = curl_exec($ch);
+        $code = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
+        $nr = curl_errno($ch);
+        curl_close($ch);
+        if ($code !== 422) {
+            $erg = 'unklar_' . ($code ?: 'fehler' . $nr);
+        } else {
+            $erg = 'nein';
+            $j = json_decode((string)$antwort, true);
+            $liste = (is_array($j) && isset($j['detail']) && is_array($j['detail'])) ? $j['detail'] : [];
+            foreach ($liste as $e) {
+                if (is_array($e) && isset($e['loc']) && is_array($e['loc']) && in_array('nachricht', $e['loc'], true)) $erg = 'ja';
+            }
+        }
+    }
+    @file_put_contents($datei, $erg, LOCK_EX);
+    return $erg;
+}
+echo "crm_formularfelder=" . crm_felder_probe() . "\n";
 echo "php=" . ((function_exists('curl_init') && function_exists('mb_substr')) ? 'ok' : 'unvollstaendig') . "\n";

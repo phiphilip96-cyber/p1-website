@@ -20,6 +20,9 @@ und `/countdown/` führt auf die Startseite. Die Regeln stehen in `site/.htacces
 fest in UTC (`Dockerfile`). Über die Vorschau-Adresse des Servers ist immer die ganze Website zu sehen.
 
 Prüfen: `https://p1-pforzheim.de/stand.php` muss `zeitzone=utc_ok` zeigen, vor der Umschaltung `modus=countdown`.
+Für die Formulare: `crm=erreichbar` (der Server erreicht das CRM) und `crm_formularfelder=ja` (das CRM kennt Kurswunsch,
+Nachricht und Aktion; `nein` heißt, es übergeht sie). Die zweite Probe schickt eine absichtlich unvollständige Anfrage,
+die das CRM immer ablehnt – sie legt nichts an.
 Nach dem 01.01.2027 können der Block in `.htaccess` und `stand.php` entfernt werden.
 
 ## Pop-up „Startangebot 2027“ (Startseite)
