@@ -25,19 +25,33 @@ RewriteRule ^kontaktiere-uns/?$ /kontakt/ [R=301,L]
 # Stand der Website läuft. Immer erreichbar, auch vor der Umschaltung.
 RewriteRule ^stand\.php$ - [E=P1_ZEIT:%{TIME},L]
 
+# Vorschau-Zugang vor der Umschaltung (Abnahme und Test der Formulare auf dem echten Server):
+# Wer https://p1-pforzheim.de/?vorschau=<Schlüssel> aufruft, bekommt ein Cookie und sieht mit diesem Browser schon die
+# ganze Website. Für alle anderen bleibt der Countdown. Hier steht NUR die SHA-1-Prüfsumme des Schlüssels, nie der
+# Schlüssel selbst – aus dieser Datei lässt sich der Zugang nicht ableiten. Die Prüfsumme steht an ZWEI Stellen
+# (Eintritt und Countdown-Regel): neuer Schlüssel = beide ändern; Zugang schließen = beide Bedingungen entfernen.
+# Das Cookie gilt nur für p1-pforzheim.de (ohne Unteradressen) und läuft nach drei Tagen ab.
+RewriteCond %{HTTP_HOST} ^p1-pforzheim\.de(:\d+)?$ [NC]
+RewriteCond %{TIME} <20261231230000
+RewriteCond expr "%{QUERY_STRING} =~ /(?:^|&)vorschau=([A-Za-z0-9_-]{20,64})(?:&|$)/ && sha1($1) == 'e8dfc44409d42411ce9c552b3e4795b25f5561be'"
+RewriteCond %{QUERY_STRING} (?:^|&)vorschau=([A-Za-z0-9_-]{20,64})(?:&|$)
+RewriteRule ^ https://p1-pforzheim.de/ [R=302,L,QSD,E=P1_UMLEITUNG:1,E=P1_VORSCHAU:%1]
+
 RewriteCond %{HTTP_HOST} ^p1-pforzheim\.de(:\d+)?$ [NC]
 RewriteCond %{TIME} <20261231230000
 RewriteCond %{REQUEST_URI} !^/(countdown|newsletter|impressum|datenschutz|assets)(/|$)
 RewriteCond %{REQUEST_URI} !^/(robots\.txt|favicon\.ico|apple-touch-icon\.png|404\.html)$
+RewriteCond expr "! (%{HTTP_COOKIE} =~ /(?:^|;[ ]*)p1_vorschau=([A-Za-z0-9_-]{20,64})(?:;|$)/ && sha1($1) == 'e8dfc44409d42411ce9c552b3e4795b25f5561be')"
 RewriteRule ^ https://p1-pforzheim.de/countdown/ [R=302,L,E=P1_UMLEITUNG:1]
 
 RewriteCond %{HTTP_HOST} ^p1-pforzheim\.de(:\d+)?$ [NC]
 RewriteCond %{TIME} >20261231225959
 RewriteRule ^countdown(/(index\.html)?)?$ https://p1-pforzheim.de/ [R=302,L,E=P1_UMLEITUNG:1]
 
-# Diese beiden Umleitungen gelten nur vorübergehend: Der Browser soll sie sich nicht merken.
+# Diese Umleitungen gelten nur vorübergehend: Der Browser soll sie sich nicht merken.
 <IfModule mod_headers.c>
   Header always set Cache-Control "no-store" env=P1_UMLEITUNG
+  Header always set Set-Cookie "p1_vorschau=%{P1_VORSCHAU}e; Path=/; Max-Age=259200; Secure; HttpOnly; SameSite=Lax" env=P1_VORSCHAU
 </IfModule>
 
 # Eigene Fehlerseite

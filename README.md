@@ -25,6 +25,20 @@ Nachricht und Aktion; `nein` heißt, es übergeht sie). Die zweite Probe schickt
 die das CRM immer ablehnt – sie legt nichts an.
 Nach dem 01.01.2027 können der Block in `.htaccess` und `stand.php` entfernt werden.
 
+### Vorschau-Zugang vor der Umschaltung
+
+- `https://p1-pforzheim.de/?vorschau=<Schlüssel>` setzt ein Cookie (`p1_vorschau`, nur für p1-pforzheim.de, drei Tage, nur über
+  HTTPS) und führt auf die Startseite. Mit dem Cookie zeigt der Server schon vor dem 1.1. die ganze Website, auch die
+  Formulare (`kontakt.php`). Ohne Cookie bleibt alles beim Countdown.
+- In `site/.htaccess` steht nur die SHA-1-Prüfsumme des Schlüssels, an zwei Stellen (Eintritt und Countdown-Regel). Der
+  Schlüssel selbst steht nirgends im Repo – aus dem Repo lässt sich der Zugang nicht ableiten.
+- Neuer Schlüssel: zufälligen Wert aus `A–Z a–z 0–9 _ -` mit 20 bis 64 Zeichen erzeugen, `printf '%s' '<Schlüssel>' | sha1sum`,
+  die Prüfsumme an beiden Stellen ersetzen.
+- Schließen: die Eintritts-Regel und die `expr`-Bedingung der Countdown-Regel entfernen. Nach der Umschaltung wirkt der Zugang
+  ohnehin nicht mehr; er fällt mit dem Countdown-Block weg.
+- Prüfung am lokalen Apache: `werkzeug/pruefung/vorschau_pruefen.py` mit `werkzeug/pruefung/apache/` (vor und nach der
+  Umschaltung, mit und ohne Zugang).
+
 ## Pop-up „Startangebot 2027“ (Startseite)
 
 Auf der Startseite öffnet sich beim Einstieg ein Pop-up mit dem Startangebot und dem kurzen Formular
