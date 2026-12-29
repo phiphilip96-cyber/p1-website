@@ -154,7 +154,9 @@ def main():
                                                               "email": "kurz@example.com"})
             pruef("E ungültige Nummer: Fehlerseite", senden(s, 'form[aria-label="Kontaktformular"]') == "fehler", s.url)
 
-            # F — fünfte und sechste angenommene Anfrage innerhalb von 10 Minuten (alle kommen vom Server der Webseite)
+            # F — fünfte und sechste angenommene Anfrage innerhalb von 10 Minuten. Alle kommen vom Server der Webseite,
+            # für das CRM also von EINER Adresse: Mit der alten Grenze (5) ging die sechste verloren.
+            grenze = stand()["grenze"]
             ergebnisse = []
             for n, nr in ((1, "0176 5550104"), (2, "0176 5550105")):
                 s = seite()
@@ -163,18 +165,21 @@ def main():
                                                                   "email": f"gast{n}@example.com"})
                 ergebnisse.append(senden(s, 'form[aria-label="Kontaktformular"]'))
             pruef("F fünfte Anfrage in 10 Minuten: Dankeseite", ergebnisse[0] == "danke")
-            pruef("F sechste Anfrage in 10 Minuten: Fehlerseite (Grenze des CRM)", ergebnisse[1] == "fehler")
+            pruef(f"F sechste Anfrage in 10 Minuten: {'Dankeseite' if grenze > 5 else 'Fehlerseite'} (Grenze des CRM: {grenze})",
+                  ergebnisse[1] == ("danke" if grenze > 5 else "fehler"))
             b.close()
 
         pruef("kontakt.php antwortet jedes Mal mit einer sauberen Weiterleitung",
               len(antworten) == 7 and all(st == 302 and ziel in ("/danke/", "/fehler/") for st, ziel in antworten), antworten)
+        sechste = grenze > 5
 
         st = stand()
         a, bb, c = lead_mit(st, "1765550101"), lead_mit(st, "1765550102"), lead_mit(st, "1765550103")
-        pruef("im CRM: vier Leads (A, B, C, fünfte Anfrage), keiner für E und die sechste",
-              len(st["leads"]) == 4 and lead_mit(st, "1765550104") and not lead_mit(st, "1765550105"), [l.get("name") for l in st["leads"]])
+        pruef("im CRM: Leads für A, B, C und die fünfte Anfrage, keiner für E" + (", auch für die sechste" if sechste else ", keiner für die sechste"),
+              len(st["leads"]) == (5 if sechste else 4) and lead_mit(st, "1765550104") and bool(lead_mit(st, "1765550105")) == sechste,
+              [l.get("name") for l in st["leads"]])
         pruef("nie in der Mandanten-Leadliste", st["mandanten_leads"] == [])
-        pruef("Grenze: fünf gezählte Anfragen", len(st["rate_limit_hits"]) == 5, len(st["rate_limit_hits"]))
+        pruef("Grenze: jede angenommene Anfrage ist gezählt", len(st["rate_limit_hits"]) == (6 if sechste else 5), len(st["rate_limit_hits"]))
 
         pruef("A Lead: Name, E-Mail klein, Stufe, Quelle",
               a and a["name"] == "Mia Probe" and a["email"] == "mia.probe@example.com" and a["stage"] == "neuer_lead"
@@ -239,6 +244,14 @@ def main():
         pruef("roh: ohne Datenschutz-Haken = Fehlerseite, nichts im CRM", (status, ziel, body) == (302, "/fehler/", "") and not lead_mit(stand(), "1765550114"))
         status, ziel, body = roh(methode="GET")
         pruef("roh: Aufruf ohne Formular führt zur Kontaktseite", (status, ziel, body) == (302, "/kontakt/", ""), (status, ziel, body[:200]))
+
+        # Flut: bis zur Grenze geht alles durch, die nächste Anfrage bekommt die Fehlerseite (bisher gezählt: zwei)
+        ziele = [roh({**gut, "tel": f"0176 55502{n:02d}"})[1] for n in range(grenze - 2)]
+        pruef(f"Flut: {grenze} Anfragen in 10 Minuten gehen durch", ziele.count("/danke/") == grenze - 2 and len(stand()["rate_limit_hits"]) == grenze,
+              (ziele.count("/danke/"), len(stand()["rate_limit_hits"])))
+        status, ziel, body = roh({**gut, "tel": "0176 5550299"})
+        pruef(f"Flut: die {grenze + 1}. bekommt die Fehlerseite, nichts im CRM", (status, ziel, body) == (302, "/fehler/", "")
+              and not lead_mit(stand(), "1765550299"), (status, ziel))
 
         crm.terminate()
         crm.wait(timeout=10)

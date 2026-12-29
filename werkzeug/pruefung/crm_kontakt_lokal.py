@@ -67,7 +67,8 @@ SAMMLUNGEN = ("leads", "aufgaben", "activities", "freigaben", "rate_limit_hits",
 
 @app.get("/_stand")
 def stand():
-    return {n: json.loads(json.dumps(list(sync[n].find({}, {"_id": 0})), default=str)) for n in SAMMLUNGEN}
+    return {**{n: json.loads(json.dumps(list(sync[n].find({}, {"_id": 0})), default=str)) for n in SAMMLUNGEN},
+            "grenze": getattr(KF, "ANFRAGEN_JE_ADRESSE", 5)}       # vor dem 29.12.2026 stand die 5 fest im Aufruf
 
 
 @app.post("/_leeren")
