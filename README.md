@@ -85,7 +85,15 @@ Was das für Änderungen heißt:
 
 Gemessen am lokalen Nachbau des Servers (Lighthouse, Handy mit langsamem Mobilnetz, 29.12. → 30.12.2026):
 Startseite 4,9 MB → 0,25 MB beim ersten Laden, größtes Bild sichtbar nach 12,2 s → 2,4 s; Countdown-Seite 352 KB → 92 KB,
-3,0 s → 1,4 s. Layout und Aussehen sind unverändert (`werkzeug/pruefung/tempo/`).
+3,0 s → 1,4 s.
+
+Layout und Aussehen sind unverändert: `werkzeug/pruefung/tempo/layout_vergleich.py` vergleicht Lage und Größe aller Elemente
+auf 13 Seiten in 14 Fenstern (Pixeldichte 1, 2, 2,625 und 3). Einzige Abweichung: Im Datenschutztext bricht eine
+Überschrift bei 412 px Breite eine Zeile früher um – die variable Oswald ist bei Stärke 600 um Bruchteile eines Pixels
+schmaler als die frühere Einzeldatei.
+
+Geprüft ist das alles in Chromium (Chrome, Android, Edge). **Safari und Firefox ließen sich im Nachbau nicht prüfen** – nach
+Änderungen an `tempo.py` die Seite auf einem iPhone ansehen.
 
 ## werkzeug/ – so entsteht `site/`
 
