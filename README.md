@@ -108,6 +108,9 @@ in `werkzeug/entwurf/`). Der Ordner wird nicht ausgeliefert (das `Dockerfile` ko
 - `gen_countdown.py`, `gen_popup.py` – erzeugen die Entwurfsdateien für Countdown und Pop-up
 - `recht/` – Impressum und Datenschutzerklärung als Text, `build_legal.py` macht daraus die Entwurfsseiten
 - `bilder.json` – welche Bild-Kennung des Entwurfs (`/_blob/<id>`) welche Datei unter `site/assets/img/` ist
+- `teamfotos/` – wie die Fotos der Teamkarten aus den gelieferten Bildern entstanden sind: `zuschnitt.py` (Giuseppe, Chris:
+  nur Zuschnitt und Umrechnung der Farben nach sRGB), `portrait.py` (Benjamin Hauser: Zuschnitt, Hintergrund weichgezeichnet
+  und abgedunkelt, auf das Doppelte vergrößert – das gelieferte Bild war nur 800×800 Pixel groß)
 - `pruefung/popup_pruefen.py` – Browser-Prüfung des Pop-ups gegen einen lokalen Server (schickt nichts ans echte CRM)
 - `pruefung/naht_kontakt_pruefen.py` mit `crm_kontakt_lokal.py` – die drei Formulare (Pop-up, Kontaktseite, Startseite
   unten) im Browser gegen `kontakt.php` und den echten Kontakt-Endpunkt des CRM. Das CRM läuft dafür lokal aus dem
