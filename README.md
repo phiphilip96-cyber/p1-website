@@ -108,10 +108,17 @@ in `werkzeug/entwurf/`). Der Ordner wird nicht ausgeliefert (das `Dockerfile` ko
 - `gen_countdown.py`, `gen_popup.py` – erzeugen die Entwurfsdateien für Countdown und Pop-up
 - `recht/` – Impressum und Datenschutzerklärung als Text, `build_legal.py` macht daraus die Entwurfsseiten
 - `bilder.json` – welche Bild-Kennung des Entwurfs (`/_blob/<id>`) welche Datei unter `site/assets/img/` ist
-- `teamfotos/` – wie die Fotos der Teamkarten aus den gelieferten Bildern entstanden sind: `zuschnitt.py` (Elvan, Giuseppe,
-  Chris, Cagla: nur Zuschnitt; bei Elvan und Cagla endet er vor einer zweiten Person auf dem Foto, Caglas kleines Bild ist
-  dazu auf das Doppelte vergrößert), `portrait.py` (Benjamin Hauser: Zuschnitt, Hintergrund weichgezeichnet und
-  abgedunkelt, auf das Doppelte vergrößert – das gelieferte Bild war nur 800×800 Pixel groß)
+- `teamfotos/` – wie die Fotos der Teamkarten aus den gelieferten Bildern entstanden sind: `zuschnitt.py` (Giuseppe,
+  Chris: nur Zuschnitt), `portrait.py` (Benjamin Hauser: Zuschnitt, Hintergrund weichgezeichnet und abgedunkelt, auf
+  das Doppelte vergrößert – das gelieferte Bild war nur 800×800 Pixel groß), `elvan_bau.py` und `cagla_bau.py` (auf
+  beiden Fotos stand eine zweite Person daneben; sie ist entfernt und der Hintergrund dort ergänzt, damit Elvan und
+  Cagla mittig in der Karte sitzen – die beiden selbst sind unverändert; bei Elvan ist zusätzlich ein unscharfer
+  Zuschauer hinter der Schulter abgedunkelt, Caglas kleines Bild ist auf das Doppelte vergrößert und ihr Hintergrund
+  wie bei Benjamin weichgezeichnet und abgedunkelt). `mitte.py` enthält die gemeinsamen Bausteine, `freistellen.py`
+  erzeugt die Personenmasken, `kartenprobe.py` zeigt ein Bild so, wie die Karte es in verschiedenen Breiten beschneidet.
+  Die Masken und die gelieferten Originale liegen nicht im Repo.
+- `pruefung/teamseite_groessen.py` – Teamseite des Baus in neun Fenstergrößen: kein Überlauf, keine fehlenden Bilder,
+  keine Fehlermeldungen, und wo die Gesichter von Elvan und Cagla in der Karte sitzen (0,5 = Mitte)
 - `pruefung/popup_pruefen.py` – Browser-Prüfung des Pop-ups gegen einen lokalen Server (schickt nichts ans echte CRM)
 - `pruefung/naht_kontakt_pruefen.py` mit `crm_kontakt_lokal.py` – die drei Formulare (Pop-up, Kontaktseite, Startseite
   unten) im Browser gegen `kontakt.php` und den echten Kontakt-Endpunkt des CRM. Das CRM läuft dafür lokal aus dem

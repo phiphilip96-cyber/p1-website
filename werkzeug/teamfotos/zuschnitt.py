@@ -2,10 +2,9 @@
 
 - Giuseppe, Chris: Bildschirmfotos einer Instagram-Ansicht. Die Einblendungen der App (Zähler oben rechts, Lautsprecher
   unten rechts, Rand unten) liegen außerhalb des Ausschnitts; die Farben werden von Display P3 nach sRGB umgerechnet.
-- Elvan, Cagla: Fotos von einer Veranstaltung, auf denen jeweils eine zweite Person steht. Der Ausschnitt endet rechts
-  vor dieser Person – deshalb sitzt das Gesicht nicht mittig, und bei Elvan ist die erhobene linke Hand nicht im Bild.
-- Cagla: Das gelieferte Bild ist klein (1200×800, im Ausschnitt 420×488). Wie bei Benjamin (portrait.py) wird einmal
-  sauber auf das Doppelte vergrößert und leicht nachgeschärft, damit Handys nicht selbst hochrechnen müssen.
+- Elvan, Cagla: nicht mehr hier. Auf ihren Fotos steht jeweils eine zweite Person; ein reiner Zuschnitt musste vor ihr
+  enden, das Gesicht saß deshalb weit rechts. Seit dem 31.12.2026 nachmittags entstehen beide Bilder in elvan_bau.py
+  und cagla_bau.py (zweite Person entfernt, Hintergrund ergänzt, Person mittig).
 
 Aufruf: zuschnitt.py <Zielordner>
 """
@@ -18,8 +17,6 @@ U = '/mnt/user-data/uploads/'
 BILDER = {   # Zieldatei: (Quelle, Ausschnitt links/oben/rechts/unten, Vergrößerung, Schärfe)
     'team-giuseppe-barletta.jpg': (U + '0ae81114-image.jpg', (265, 12, 1015, 884), 1, 0),
     'team-chris.jpg':             (U + '6a91618a-image.jpg', (266, 2, 1036, 897), 1, 0),
-    'team-elvan-ibar.jpg':        (U + '5b1334b0-image.jpg', (400, 25, 1095, 833), 1, 0),
-    'team-cagla-kresic.jpg':      (U + 'd26ddad0-image.jpg', (228, 12, 648, 500), 2, 0.5),
 }
 
 
