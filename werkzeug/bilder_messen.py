@@ -37,6 +37,11 @@ def hoehen(breite):
     return (700, 1100)
 
 
+# Die Uhr des Mess-Browsers steht fest auf einem Zeitpunkt vor der Umschaltung am 01.01.2027: Danach leitet die
+# Countdown-Seite von selbst zur Startseite weiter, und gemessen würde die falsche Seite. Nebenbei ist damit auch der
+# Wochentag fest (der Kursplan öffnet den heutigen Tag) – die Messung hängt nicht mehr vom Datum ab.
+MESSZEIT = '2026-12-31T12:00:00+01:00'
+
 JS = r"""
 () => [...document.images].map(i => {
   const r = i.getBoundingClientRect(), cs = getComputedStyle(i);
@@ -75,6 +80,7 @@ def messen(out):
         with sync_playwright() as pw:
             browser = pw.chromium.launch()
             ctx = browser.new_context(viewport={'width': 390, 'height': 844}, device_scale_factor=1)
+            ctx.clock.set_fixed_time(MESSZEIT)
             seite = ctx.new_page()
             for pfad in seiten_von(out):
                 bilder = None

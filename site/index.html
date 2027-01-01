@@ -41,11 +41,11 @@ details[open] .pl{transform:rotate(45deg)}
 .card:nth-child(2),.st>:nth-child(2){animation-range:entry 8% cover 36%}.card:nth-child(3),.st>:nth-child(3){animation-range:entry 16% cover 44%}.card:nth-child(n+4){animation-range:entry 24% cover 52%}
 .pg{position:fixed;top:0;left:0;right:0;height:3px;background:#EF7C23;transform-origin:0 50%;z-index:50;animation:pgGo linear both;animation-timeline:scroll(root)}@keyframes pgGo{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 .px{animation:pxOut linear both;animation-timeline:scroll(root);animation-range:0 90vh}@keyframes pxOut{to{opacity:0;transform:translateY(-140px)}}
-.mq{animation:mqGo linear both;animation-timeline:scroll(root)}.mq2{animation:mqBack linear both;animation-timeline:scroll(root)}
+.mq{display:flex;width:max-content;animation:mqLauf 50s linear infinite}@media (prefers-reduced-motion:reduce){.mq{animation:none}}.mq2{animation:mqBack linear both;animation-timeline:scroll(root)}
 .w{color:#2E2E2E;animation:wOn linear both;animation-timeline:--tx}@keyframes wOn{to{color:#FFFFFF}}.w.o{animation-name:wOnO}@keyframes wOnO{to{color:#EF7C23}}
 .zm{animation:zmIn linear both;animation-timeline:--zm;animation-range:contain 0% contain 60%}@keyframes zmIn{from{transform:scale(.55);border-radius:48px}to{transform:scale(1);border-radius:0}}
 .zt{animation:ztIn linear both;animation-timeline:--zm;animation-range:contain 45% contain 75%}@keyframes ztIn{from{opacity:0;transform:translateY(40px)}to{opacity:1;transform:none}}
-@keyframes mqGo{from{transform:translateX(0)}to{transform:translateX(-60%)}}@keyframes mqBack{from{transform:translateX(-60%)}to{transform:translateX(0)}}
+@keyframes mqLauf{to{transform:translateX(-50%)}}@keyframes mqBack{from{transform:translateX(-60%)}to{transform:translateX(0)}}
 .orow{position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:6px 24px;padding:24px 20px;border-bottom:1px solid #262626;color:#FFFFFF;overflow:hidden;isolation:isolate}
 .orow::before{content:"";position:absolute;inset:0;z-index:-1;background:#EF7C23;transform:scaleX(0);transform-origin:0 50%;transition:transform .4s cubic-bezier(.2,.7,.2,1)}
 .orow:hover::before,.orow:focus-visible::before{transform:scaleX(1)}
@@ -258,7 +258,7 @@ dialog.pp-dlg[open],.pp-ov{padding:12px}
 </section>
 
 <div aria-hidden="true" style="overflow:hidden;border-top:1px solid #222;border-bottom:1px solid #222;background:#EF7C23;padding:18px 0">
-<div class="mq" style="white-space:nowrap;font-family:Oswald,sans-serif;font-weight:600;font-size:clamp(40px,6vw,88px);line-height:1;text-transform:uppercase;color:#0D0D0D">Coaching mit System · Fortschritt, den du siehst · Kickboxen · Boxen · Fitness · Kids · Coaching mit System · Fortschritt, den du siehst · Kickboxen · Boxen · Fitness · Kids</div>
+<div class="mq" style="white-space:nowrap;font-family:Oswald,sans-serif;font-weight:600;font-size:clamp(40px,6vw,88px);line-height:1;text-transform:uppercase;color:#0D0D0D"><span>Coaching mit System · Fortschritt, den du siehst · Kickboxen · Boxen · Fitness · Kids · Coaching mit System · Fortschritt, den du siehst · Kickboxen · Boxen · Fitness · Kids ·&nbsp;</span><span>Coaching mit System · Fortschritt, den du siehst · Kickboxen · Boxen · Fitness · Kids · Coaching mit System · Fortschritt, den du siehst · Kickboxen · Boxen · Fitness · Kids ·&nbsp;</span></div>
 </div>
 <section style="background:#121212;border-top:1px solid #222;border-bottom:1px solid #222">
 <div style="max-width:1280px;margin:0 auto;padding:120px 24px">
@@ -562,7 +562,7 @@ dialog.pp-dlg[open],.pp-ov{padding:12px}
 </section>
 
 <div aria-hidden="true" style="overflow:hidden;border-top:1px solid #222;border-bottom:1px solid #222;background:#EF7C23;padding:18px 0">
-<div class="mq" style="white-space:nowrap;font-family:Oswald,sans-serif;font-weight:600;font-size:clamp(40px,6vw,88px);line-height:1;text-transform:uppercase;color:#0D0D0D">Coaching mit System · Fortschritt, den du siehst · Kickboxen · Boxen · Fitness · Kids · Coaching mit System · Fortschritt, den du siehst · Kickboxen · Boxen · Fitness · Kids</div>
+<div class="mq" style="white-space:nowrap;font-family:Oswald,sans-serif;font-weight:600;font-size:clamp(40px,6vw,88px);line-height:1;text-transform:uppercase;color:#0D0D0D"><span>Coaching mit System · Fortschritt, den du siehst · Kickboxen · Boxen · Fitness · Kids · Coaching mit System · Fortschritt, den du siehst · Kickboxen · Boxen · Fitness · Kids ·&nbsp;</span><span>Coaching mit System · Fortschritt, den du siehst · Kickboxen · Boxen · Fitness · Kids · Coaching mit System · Fortschritt, den du siehst · Kickboxen · Boxen · Fitness · Kids ·&nbsp;</span></div>
 </div>
 <section id="probetraining" style="background:#121212;border-top:1px solid #222;border-bottom:1px solid #222">
 <div style="max-width:1280px;margin:0 auto;padding:120px 24px">

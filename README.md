@@ -104,7 +104,12 @@ in `werkzeug/entwurf/`). Der Ordner wird nicht ausgeliefert (das `Dockerfile` ko
   Hand gepflegten Dateien (`kontakt.php`, `.htaccess`, `stand.php`, Danke-/Fehlerseiten, Icons) wieder dazu
 - `tempo.py` – Nachbearbeitung für die Ladezeit (Bilder, Schriften; siehe oben); `bilder_messen.py` misst dafür die
   Darstellungsgrößen der Bilder im Browser, das Ergebnis liegt in `bilder_layout.json`; `schriften/` enthält die beiden
-  variablen Schriftdateien mit ihren Lizenztexten (SIL Open Font License)
+  variablen Schriftdateien mit ihren Lizenztexten (SIL Open Font License). Die Uhr des Mess-Browsers steht fest auf dem
+  31.12.2026: Seit der Umschaltung leitet die Countdown-Seite von selbst zur Startseite weiter, gemessen würde sonst
+  die falsche Seite (der Bau bricht dann mit „Messung passt nicht zur Seite“ ab)
+- `umgebung.sh` – setzt die Arbeitsumgebung für `bauen.sh` in einer frischen Sitzung neu auf (Skripte, Entwurf,
+  Zuordnung der Bilder, die Einzelschriften für `build.py`). Ein unveränderter Bau muss danach bis auf `stand.txt`
+  genau `site/` ergeben
 - `gen_countdown.py`, `gen_popup.py` – erzeugen die Entwurfsdateien für Countdown und Pop-up
 - `recht/` – Impressum und Datenschutzerklärung als Text, `build_legal.py` macht daraus die Entwurfsseiten
 - `bilder.json` – welche Bild-Kennung des Entwurfs (`/_blob/<id>`) welche Datei unter `site/assets/img/` ist
@@ -119,6 +124,10 @@ in `werkzeug/entwurf/`). Der Ordner wird nicht ausgeliefert (das `Dockerfile` ko
   Die Masken und die gelieferten Originale liegen nicht im Repo.
 - `pruefung/teamseite_groessen.py` – Teamseite des Baus in neun Fenstergrößen: kein Überlauf, keine fehlenden Bilder,
   keine Fehlermeldungen, und wo die Gesichter von Elvan und Cagla in der Karte sitzen (0,5 = Mitte)
+- `pruefung/laufband_pruefen.py` – das orangene Laufband der Startseite (zwei Stellen): läuft von selbst, ohne
+  sichtbare Naht, steht bei „Bewegung reduzieren“ still; dazu der Vergleich mit einem zweiten Stand, dass sich an
+  Lage und Größe aller anderen Elemente der Startseite nichts geändert hat. Das Band besteht aus zwei gleichen
+  Hälften nebeneinander (`.mq` in `Main.dc.html`); wer den Text ändert, ändert beide Hälften gleich
 - `pruefung/popup_pruefen.py` – Browser-Prüfung des Pop-ups gegen einen lokalen Server (schickt nichts ans echte CRM)
 - `pruefung/naht_kontakt_pruefen.py` mit `crm_kontakt_lokal.py` – die drei Formulare (Pop-up, Kontaktseite, Startseite
   unten) im Browser gegen `kontakt.php` und den echten Kontakt-Endpunkt des CRM. Das CRM läuft dafür lokal aus dem
